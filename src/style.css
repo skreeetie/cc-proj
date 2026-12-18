@@ -42,6 +42,14 @@ body {
 main {
   overflow: clip;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 a {
   color: inherit;
   text-decoration: none;
@@ -150,6 +158,7 @@ header {
   border-bottom: 1px solid var(--line);
 }
 .logo {
+  min-height: 48px;
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.075em;
@@ -526,6 +535,14 @@ textarea {
 textarea {
   resize: vertical;
   min-height: 112px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #56554e;
+  opacity: 1;
+}
+form :disabled {
+  cursor: not-allowed;
 }
 form p[role] {
   margin: 0;

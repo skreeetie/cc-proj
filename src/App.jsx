@@ -1,5 +1,5 @@
 import RouteMap from "./Map";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowDownIcon,
@@ -108,9 +108,9 @@ function Logo({ onClick }) {
     </a>
   );
 }
-function Nav({ onClick }) {
+function Nav({ label, onClick }) {
   return (
-    <nav>
+    <nav aria-label={label}>
       {links.map(([id, text]) => (
         <a key={id} href={"#" + id} onClick={onClick}>
           {text}
@@ -122,6 +122,19 @@ function Nav({ onClick }) {
 function Header() {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    // Reserve space only if the scrollbar already takes up layout width.
+    const { overflow, scrollbarGutter } = root.style;
+    if (window.innerWidth > root.clientWidth)
+      root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = overflow;
+      root.style.scrollbarGutter = scrollbarGutter;
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const desktop = window.matchMedia("(min-width: 900px)");
@@ -171,7 +184,7 @@ function Header() {
           onClick={() => setOpen(false)}
         />
         <div id="navigation">
-          <Nav onClick={() => setOpen(false)} />
+          <Nav label="Основная навигация" onClick={() => setOpen(false)} />
           <a href="#feedback" onClick={() => setOpen(false)}>
             Написать нам
           </a>
@@ -220,18 +233,16 @@ function Gallery() {
         </div>
       </div>
       <div className="controls wrap">
-        <div
-          className="counter"
-          aria-live="polite"
-          aria-atomic="true"
-          aria-label={photos[index][1]}
-        >
+        <div className="counter" aria-hidden="true">
           0{index + 1}
           <span>
             <i style={{ transform: "translateX(" + index * 100 + "%)" }} />
           </span>
-          03
+          {String(photos.length).padStart(2, "0")}
         </div>
+        <span className="sr-only" role="status" aria-atomic="true">
+          {`Фото ${index + 1} из ${photos.length}. ${photos[index][1]}`}
+        </span>
         <Button
           variant="secondary"
           size="icon"
@@ -349,7 +360,7 @@ function Reviews() {
         {reviews.map(([name, date, quote]) => (
           <article key={name}>
             <div className="rating">
-              <span aria-label="5 из 5">
+              <span role="img" aria-label="Оценка 5 из 5">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <StarIcon size={20} key={i} />
                 ))}
@@ -401,7 +412,10 @@ function Contacts() {
   );
 }
 function Feedback() {
+  const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
+  // Keep the static HTML safe until React can intercept the submission.
+  useEffect(() => setEnabled(true), []);
   function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -430,11 +444,12 @@ function Feedback() {
           {email}
         </a>
       </div>
-      <form onSubmit={submit} onChange={() => setReady(false)}>
+      <form method="post" onSubmit={submit} onChange={() => setReady(false)}>
         <label>
           Имя
           <Input
             name="name"
+            disabled={!enabled}
             autoComplete="name"
             required
             pattern=".*\S.*"
@@ -446,6 +461,7 @@ function Feedback() {
           Электронная почта
           <Input
             name="email"
+            disabled={!enabled}
             type="email"
             autoComplete="email"
             placeholder="name@example.com"
@@ -457,6 +473,7 @@ function Feedback() {
           Сообщение
           <Textarea
             name="message"
+            disabled={!enabled}
             rows={4}
             maxLength={500}
             required
@@ -469,11 +486,13 @@ function Feedback() {
           />
         </label>
         <p role="status">
-          {ready
-            ? "Письмо подготовлено для почтового приложения. Для отправки замените демонстрационный адрес на действующий."
-            : "Демо-форма откроет письмо в почтовом приложении. Адрес получателя условный."}
+          {!enabled
+            ? "Если форма недоступна, нажмите на адрес почты в этом разделе. Адрес демонстрационный."
+            : ready
+              ? "Письмо подготовлено для почтового приложения. Для отправки замените демонстрационный адрес на действующий."
+              : "Демо-форма откроет письмо в почтовом приложении. Адрес получателя условный."}
         </p>
-        <Button type="submit">
+        <Button type="submit" disabled={!enabled}>
           Подготовить письмо <ArrowRightUpIcon />
         </Button>
       </form>
@@ -492,7 +511,7 @@ function Footer() {
             </a>
           </Button>
         </div>
-        <Nav />
+        <Nav label="Навигация в подвале" />
         <div className="footrow">
           <span>Москва, Покровка, 17</span>
           <a href={"mailto:" + email}>{email}</a>
