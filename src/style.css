@@ -89,8 +89,10 @@ svg {
     transform 0.2s;
   white-space: nowrap;
 }
-.button:active {
-  transform: scale(0.97);
+.button:not(.toggle):active {
+  background: var(--ink);
+  color: var(--bg);
+  transition-duration: 0s;
 }
 .regular {
   padding: 0 24px;
@@ -138,11 +140,14 @@ svg {
   align-items: center;
   gap: 8px;
 }
+header {
+  position: relative;
+  z-index: 1;
+}
 .bar {
   min-height: 72px;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
 }
 .logo {
   font-size: 26px;
@@ -156,6 +161,24 @@ svg {
 }
 .toggle {
   margin-right: -8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle path {
+  transform-origin: 12px 12px;
+  transition:
+    transform 240ms ease,
+    opacity 160ms ease;
+}
+/* The Solar menu has three strokes spaced 5px apart in a 24px viewBox. */
+.toggle[aria-expanded="true"] path:first-child {
+  transform: rotate(45deg) scaleX(1.2) translateY(5px);
+}
+.toggle[aria-expanded="true"] path:nth-child(2) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.toggle[aria-expanded="true"] path:last-child {
+  transform: rotate(-45deg) scaleX(1.2) translateY(-5px);
 }
 .hours {
   display: none;
@@ -168,13 +191,55 @@ svg {
   background: var(--accent);
   border-radius: 50%;
 }
-#navigation {
-  display: none;
-  width: 100%;
-  padding-bottom: 16px;
-}
-#navigation.expanded {
-  display: block;
+@media (width < 900px) {
+  .menu-shade,
+  #navigation {
+    position: absolute;
+    inset: 100% 0 auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 200ms ease,
+      transform 220ms ease,
+      visibility 0s 220ms;
+  }
+  .menu-shade {
+    height: calc(100dvh - 100%);
+    background: rgb(25 25 25 / 22%);
+    touch-action: none;
+  }
+  #navigation {
+    padding: 8px var(--gutter) 24px;
+    background: var(--bg);
+    border-radius: 0 0 24px 24px;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(-8px);
+  }
+  .toggle[aria-expanded="true"] ~ :is(.menu-shade, #navigation) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+  #navigation a {
+    min-height: 56px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  #navigation p {
+    padding-top: 16px;
+    font-size: 14px;
+  }
+  @media (max-height: 432px) {
+    #navigation {
+      height: calc(100dvh - 100%);
+      border-radius: 0;
+    }
+  }
 }
 nav a,
 #navigation > a,
@@ -569,14 +634,9 @@ footer small {
     height: 40px;
   }
   .toggle,
+  .menu-shade,
   #navigation > a {
     display: none;
-  }
-  #navigation,
-  #navigation.expanded {
-    display: block;
-    width: auto;
-    padding: 0;
   }
   .hours {
     order: 1;
@@ -693,7 +753,32 @@ footer small {
     font-size: 18px;
   }
 }
+nav a,
+#navigation > a,
+.footrow a:not(.button),
+.email {
+  transition: color 180ms ease;
+}
+input,
+textarea {
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+input:focus,
+textarea:focus {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+.toggle:active,
+#navigation a:active {
+  color: var(--accent);
+  transition-duration: 0s;
+}
 @media (hover: hover) {
+  .toggle:hover {
+    background: var(--soft);
+  }
   nav a:hover,
   .footrow a:not(.button):hover,
   .email:hover {
@@ -711,6 +796,40 @@ footer small {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+  .button:not(.toggle):active {
+    transform: scale(0.96);
+  }
+  .button:not(.toggle) svg,
+  .logo img {
+    transition: transform 220ms ease;
+  }
+  .button {
+    --direction: 3px, -3px;
+  }
+  .actions a[href="#menu"] {
+    --direction: 0, 4px;
+  }
+  .controls button:first-of-type {
+    --direction: -4px, 0;
+  }
+  .controls button:last-of-type {
+    --direction: 4px, 0;
+  }
+  footer .button {
+    --direction: 0, -4px;
+  }
+  .button:not(.toggle):active svg {
+    transform: translate(var(--direction));
+    transition-duration: 0s;
+  }
+  @media (hover: hover) {
+    .button:not(.toggle):hover svg {
+      transform: translate(var(--direction));
+    }
+    .logo:hover img {
+      transform: rotate(45deg);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

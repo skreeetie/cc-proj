@@ -8,7 +8,6 @@ import {
   ArrowRightIcon,
   ArrowUpIcon,
   HamburgerMenuIcon,
-  CloseIcon,
   CupHotIcon,
   ChefHatIcon,
   SunIcon,
@@ -96,9 +95,14 @@ const email = "hello@polden.example";
 const maps =
   "https://yandex.ru/maps/213/moscow/?text=" +
   encodeURIComponent("Москва, улица Покровка, 17");
-function Logo() {
+function Logo({ onClick }) {
   return (
-    <a className="logo" href="#top" aria-label="Полдень, в начало">
+    <a
+      className="logo"
+      href="#top"
+      aria-label="Полдень, в начало"
+      onClick={onClick}
+    >
       <img src="assets/sun.svg" width="40" height="40" alt="" />
       полдень
     </a>
@@ -118,21 +122,33 @@ function Nav({ onClick }) {
 function Header() {
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 900px)");
+    const close = () => setOpen(false);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        close();
+        toggle.current.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
   return (
     <header
       id="top"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          setOpen(false);
-          toggle.current.focus();
-        }
-      }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
       }}
     >
       <div className="wrap bar">
-        <Logo />
+        <Logo onClick={() => setOpen(false)} />
         <div className="hours">
           <i />
           Ежедневно 08:00 – 22:00
@@ -145,11 +161,16 @@ function Header() {
           aria-expanded={open}
           aria-controls="navigation"
           aria-label={open ? "Закрыть навигацию" : "Открыть навигацию"}
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((value) => !value)}
         >
-          {open ? <CloseIcon /> : <HamburgerMenuIcon />}
+          <HamburgerMenuIcon />
         </Button>
-        <div id="navigation" className={open ? "expanded" : ""}>
+        <div
+          className="menu-shade"
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+        />
+        <div id="navigation">
           <Nav onClick={() => setOpen(false)} />
           <a href="#feedback" onClick={() => setOpen(false)}>
             Написать нам
@@ -161,7 +182,10 @@ function Header() {
   );
 }
 function Gallery() {
-  const [ref, slider] = useEmblaCarousel({ loop: true });
+  const [ref, slider] = useEmblaCarousel({
+    loop: true,
+    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+  });
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (!slider) return;
