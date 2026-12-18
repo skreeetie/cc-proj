@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
 const config = {
@@ -40,3 +40,7 @@ await writeFile(
 <script>${client.outputFiles[0].text}</script>
 </body></html>`,
 );
+
+await mkdir("dist", { recursive: true });
+await copyFile("index.html", "dist/index.html");
+await cp("assets", "dist/assets", { recursive: true });
