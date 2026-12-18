@@ -1,0 +1,22 @@
+{
+  "name": "polden",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "mkdir -p dist && cp -R assets index.html dist/ && python3 -m http.server 3000 --bind 0.0.0.0 --directory dist"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@radix-ui/react-slot": "^1.5.4",
+    "@solar-icons/react": "^2.8.0",
+    "class-variance-authority": "^0.7.1",
+    "embla-carousel-react": "^8.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  }
+}
